@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Környezet
+.venv/
+venv/
+.env
+
+# Adatok és eredmények (generált / letöltött)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+results/*
+!results/.gitkeep
+
+# IDE / OS
+.idea/
+.DS_Store
+Thumbs.db
+.claude/settings.local.json

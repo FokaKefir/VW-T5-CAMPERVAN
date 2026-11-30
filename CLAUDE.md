@@ -1,0 +1,22 @@
+# CLAUDE.md
+
+Python project simulating the off-grid renewable energy system of a VW T5 campervan
+(PV, battery, chargers, loads). University (MSc) project.
+
+## Conventions
+- Communicate with the user in Hungarian. Code identifiers in English; docstrings/comments may be Hungarian.
+- Package lives in `src/campervan_energy/` (src layout), installed editable into `.venv`.
+- Configurations/scenarios go in `configs/` as YAML; downloaded/raw data in `data/raw/`,
+  generated outputs in `results/` (both git-ignored).
+- Units: power in W, energy in Wh (kWh in reports), time steps as pandas frequency strings, SOC as 0..1.
+- Design the model together with the user before implementing; don't add model code unprompted.
+
+## Commands (Windows, Git Bash)
+- Python: `.venv/Scripts/python`
+- Install: `.venv/Scripts/python -m pip install -e ".[dev,notebook]"`
+- Tests: `.venv/Scripts/python -m pytest`
+- Lint/format: `.venv/Scripts/ruff check .` / `.venv/Scripts/ruff format .`
+
+## Git
+- Claude makes the commits, but NEVER adds `Co-Authored-By` or any AI attribution line.
+- Small, descriptive commit messages.
