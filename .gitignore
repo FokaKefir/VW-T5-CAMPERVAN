@@ -26,3 +26,14 @@ results/*
 .DS_Store
 Thumbs.db
 .claude/settings.local.json
+
+# LaTeX fordítási melléktermékek
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
