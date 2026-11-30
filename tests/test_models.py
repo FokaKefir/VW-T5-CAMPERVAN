@@ -140,3 +140,11 @@ def test_fridge_battery_protection():
     assert f.cut_off  # hiszterézis
     f.control(12.7)
     assert not f.cut_off
+
+
+def test_bus_solar_has_priority_over_dcdc():
+    b = Battery(soc=0.98)  # 14,2 V-on kb. 13 A-t vesz fel az akku
+    sol = solve_bus(b, [Source(10.0, 14.2, priority=1), Source(20.0, 14.2, priority=0)], 0.0)
+    assert sol.u == pytest.approx(14.2, abs=1e-6)
+    assert sol.i_src[0] == pytest.approx(10.0)  # a napelem teljes áramon
+    assert 0.0 < sol.i_src[1] < 20.0  # a DC-DC-t fogja vissza

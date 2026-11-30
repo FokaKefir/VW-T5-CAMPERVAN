@@ -29,6 +29,9 @@ notebook = [
     "ipykernel>=6",
 ]
 
+[project.scripts]
+campervan-ui = "campervan_energy.ui.app:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 

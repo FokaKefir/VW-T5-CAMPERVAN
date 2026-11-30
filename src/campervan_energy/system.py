@@ -88,7 +88,10 @@ class CamperSystem:
             min(p.mppt.i_max, p.mppt.efficiency * p_mpp / u_prev) if self.mppt.active else 0.0
         )
         i_dcdc_max = p.dcdc.i_max if self.dcdc.active else 0.0
-        sources = [Source(i_mppt_max, self.mppt.u_set), Source(i_dcdc_max, self.dcdc.u_set)]
+        sources = [
+            Source(i_mppt_max, self.mppt.u_set, priority=1),  # napenergia: elsőbbség
+            Source(i_dcdc_max, self.dcdc.u_set, priority=0),
+        ]
 
         # 4) Gyűjtősín
         sol = solve_bus(
