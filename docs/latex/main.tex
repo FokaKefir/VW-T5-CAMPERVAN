@@ -40,9 +40,13 @@
 \newcommand{\Ubat}{U_{\mathrm{b}}}
 \newcommand{\Ibat}{I_{\mathrm{b}}}
 
+\addto\captionsmagyar{\renewcommand{\refname}{Szakirodalmi jegyzék}}
+\sisetup{range-phrase={--}, range-units=single, list-units=single}
+
 \begin{document}
 
 % --- Címlap ---------------------------------------------------------------------
+\pagenumbering{Alph}
 \begin{titlepage}
   \centering
   \vspace*{2cm}
@@ -62,6 +66,7 @@
   \end{tabular}
   \vfill
 \end{titlepage}
+\pagenumbering{arabic}
 
 \tableofcontents
 \clearpage
@@ -76,9 +81,13 @@
 \input{chapters/07_eredmenyek}
 \input{chapters/08_kovetkeztetesek}
 
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{Szakirodalmi jegyzék}
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 
+\clearpage
 \appendix
 \input{chapters/A_fuggelek}
 

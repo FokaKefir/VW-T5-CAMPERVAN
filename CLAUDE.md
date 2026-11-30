@@ -16,6 +16,10 @@ Python project simulating the off-grid renewable energy system of a VW T5 camper
 - Install: `.venv/Scripts/python -m pip install -e ".[dev,notebook]"`
 - Tests: `.venv/Scripts/python -m pytest`
 - Lint/format: `.venv/Scripts/ruff check .` / `.venv/Scripts/ruff format .`
+- Figures for the paper: `.venv/Scripts/python scripts/run_simulations.py` (writes docs/latex/figures)
+- Paper (MiKTeX, in docs/latex): `pdflatex main` → `bibtex main` → `pdflatex main` ×2.
+  MiKTeX bin: `C:\Users\david\AppData\Local\Programs\MiKTeX\miktex\bin\x64` (may not be on PATH in old shells).
+  Render pages for visual checks with PyMuPDF (installed in .venv).
 
 ## Git
 - Claude makes the commits, but NEVER adds `Co-Authored-By` or any AI attribution line.
