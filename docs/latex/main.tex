@@ -1,0 +1,85 @@
+% Egyéni feladat – Megújuló energiarendszerek
+% Fordítás: pdflatex main && bibtex main && pdflatex main && pdflatex main
+%           (vagy: latexmk -pdf main.tex)
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[magyar]{babel}
+\usepackage{amsmath}
+\usepackage{newtxtext,newtxmath}   % Times New Roman betűkép
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{icomma}
+\usepackage[output-decimal-marker={,},group-separator={\,},per-mode=symbol,uncertainty-mode=separate]{siunitx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit}
+\usepackage[hidelinks]{hyperref}
+
+\linespread{1.0}
+\setlength{\parskip}{3pt}
+\setlist{itemsep=1pt,topsep=3pt}
+\graphicspath{{figures/}}
+
+\lstset{basicstyle=\ttfamily\footnotesize, breaklines=true, frame=single,
+        columns=fullflexible, keepspaces=true, showstringspaces=false,
+        literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ö}{{\"o}}1
+                 {ő}{{\H{o}}}1 {ú}{{\'u}}1 {ü}{{\"u}}1 {ű}{{\H{u}}}1 {Δ}{{$\Delta$}}1 {É}{{\'E}}1 {Á}{{\'A}}1}
+
+% Egységes jelölések
+\newcommand{\soc}{\mathit{SOC}}
+\newcommand{\Uocv}{U_{\mathrm{OCV}}}
+\newcommand{\Ubat}{U_{\mathrm{b}}}
+\newcommand{\Ibat}{I_{\mathrm{b}}}
+
+\begin{document}
+
+% --- Címlap ---------------------------------------------------------------------
+\begin{titlepage}
+  \centering
+  \vspace*{2cm}
+  {\LARGE\bfseries Lakóbusz napelemes és generátoros töltésű\\[4pt]
+   LiFePO4 energiatároló rendszerének\\[4pt]
+   modellezése és szabályozása\par}
+  \vspace{1.2cm}
+  {\large Egyéni feladat\par}
+  \vfill
+  \begin{tabular}{>{\itshape}r l}
+    Tantárgy: & Megújuló energiarendszerek \\
+    Vezető tanár: & dr. Kelemen András \\
+    Szak: & Számítógépes irányítási rendszerek \\
+    Évfolyam: & II. év \\
+    Tanév: & 2025/2026 \\[8pt]
+    Hallgató: & \textbf{Babos Dávid} \\
+  \end{tabular}
+  \vfill
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+\input{chapters/00_osszefoglalo}
+\input{chapters/01_bevezeto}
+\input{chapters/02_jelolesek}
+\input{chapters/03_rendszer}
+\input{chapters/04_modellek}
+\input{chapters/05_meretezes}
+\input{chapters/06_szabalyozas}
+\input{chapters/07_eredmenyek}
+\input{chapters/08_kovetkeztetesek}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\appendix
+\input{chapters/A_fuggelek}
+
+\end{document}

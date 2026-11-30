@@ -1,0 +1,137 @@
+\section{Szimulációs eredmények és kiértékelésük}
+
+A szimulációk egységes paraméterkészlettel, $\Delta t=\qty{1}{s}$ lépésközzel készültek
+(az S6 forgatókönyv \qty{5}{s}-mal). Az ábrákon a szürke sávok a töltési szakaszokat
+jelölik; a színek minden ábrán ugyanazt az elemet jelentik (kék: akkumulátor, narancs:
+napelem/MPPT, türkiz: DC-DC, lila: hűtő).
+
+\subsection{S1 -- Töltés a generátorról}
+
+Az \ref{fig:s1}.~ábrán a \qty{20}{\percent}-os akkumulátort járó motornál a DC-DC
+töltő tölti, a hűtő ki van kapcsolva. A Bulk szakaszban a töltőáram végig
+\qty{20}{A}, a feszültség a nyugalmi görbét követve \qty{13,0}{V}-ról lassan emelkedik.
+\qty{5,87}{h}-nál a feszültség eléri a \qty{14,2}{V}-ot, és az abszorpciós szakaszban
+az áram kb.\ \qty{28}{perc} alatt \qty{3}{A}-re cseng le; ezután a töltő leáll
+(\qty{6,33}{h}). Az akkumulátorba jutott energia \qty{1611}{Wh}, a feszültség egyszer sem
+közelíti meg a \qty{14,4}{V}-os BMS-határt. Jól látható a LiFePO4 kémia jellegzetessége:
+a töltési idő több mint \qty{90}{\percent}-a állandó áramú szakasz, és a feszültség
+csak a legvégén emelkedik meredeken.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{s1_dcdc}
+\caption{S1 -- DC-DC töltés \qty{20}{\percent}-ról: akkumulátorfeszültség, töltőáram, töltőteljesítmény és töltöttség}
+\label{fig:s1}
+\end{figure}
+
+\subsection{S2 -- Napelem jelleggörbék és MPPT}
+
+Az \ref{fig:pviu}.~ábra a modell I--U és P--U görbéit mutatja a felhős, az STC és a
+napos állapotban. Az MPP-feszültség mindhárom esetben kb.\ \qty{21}{V}, a teljesítményt
+főként az áram, azaz a besugárzás határozza meg. Az \ref{fig:po}.~ábrán a P\&O algoritmus
+\qty{12}{V}-ról indulva kb.\ \qty{2,2}{s} alatt megtalálja az MPP-t, a besugárzás
+ugrásszerű változásait (\num{1080} $\to$ \num{680} $\to$ \qty{1080}{\watt\per\square\metre})
+gyorsan követi, és állandósult állapotban a követési hatásfoka \qty{99,9}{\percent}.
+A feszültség jól látható $\pm\Delta U$ oszcillációja a módszer velejárója.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{pv_iu_pu}
+\caption{A 150 W-os napelem I--U és P--U jelleggörbéi (pont: MPP)}
+\label{fig:pviu}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{mppt_po}
+\caption{S2 -- A P\&O MPPT válasza a besugárzás ugrásszerű változásaira}
+\label{fig:po}
+\end{figure}
+
+\subsection{S3 -- Napelemes töltés egy nap alatt}
+
+Az \ref{fig:s3}.~ábrán a \qty{60}{\percent}-os akkumulátort csak a napelem tölti
+(6--9~h felhős, 9--15~h napos, 15--18~h felhős). Az MPPT Bulk szakaszban gyakorlatilag
+a teljes elérhető teljesítményt átadja; 12~h-kor az akkumulátor megtelik, rövid
+abszorpció után a vezérlő float szakaszba lép. Mivel nincs fogyasztó, a float
+alatt a napelem teljesítménye kihasználatlan: a nap folyamán elérhető \qty{1583}{Wh}-ból
+csak \qty{807}{Wh} hasznosult. Ez a teli akkumulátor természetes következménye, nem veszteség:
+ebben a helyzetben a napelem bármilyen fogyasztót ,,ingyen'' táplálhatna.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{s3_napelem}
+\caption{S3 -- Napelemes töltés egy nap alatt: a szaggatott vonal az elérhető MPP-teljesítmény}
+\label{fig:s3}
+\end{figure}
+
+\subsection{S4 -- A hűtő működése}
+\label{sec:huto}
+
+Az \ref{fig:s4}.~ábra a hűtő lehűlését mutatja \qty{25}{\celsius}-ról
+\qty{4}{\celsius}-ra. A kompresszor kb.\ \qty{3,2}{h}-ig folyamatosan jár, ezután a
+termosztát a \qtyrange{3}{5}{\celsius} sávban kb.\ \qty{1,4}{h}-s periódussal kapcsolgat,
+kb.\ \qty{25}{\percent}-os bekapcsolási aránnyal. 16~h-kor a hűtőt kikapcsoljuk: a belső
+hőmérséklet 8 óra alatt csak \qty{15,2}{\celsius}-ra emelkedik, összhangban a
+\qty{11,1}{h}-s időállandóval (\ref{eq:tau}). A napi fogyasztás a referenciától és a
+környezeti hőmérséklettől lineárisan függ (\ref{fig:hutonapi}.~ábra), a (\ref{eq:pavg})
+összefüggésnek megfelelően.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{s4_huto}
+\caption{S4 -- A hűtő lehűtése, termosztátos szabályozása, majd kikapcsolás utáni melegedése}
+\label{fig:s4}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{huto_napi_fogyasztas}
+\caption{A hűtő napi energiafogyasztása a beállított hőmérséklet függvényében, három környezeti hőmérsékleten}
+\label{fig:hutonapi}
+\end{figure}
+
+\subsection{S5 -- 48 órás valós használat}
+
+Az S5 forgatókönyv egy jellemző hétvégét modellez: \qty{4}{\celsius}-ra állított hűtő,
+az első napon reggel egy óra vezetés és napos idő, a második napon csak felhős idő
+(\ref{fig:s5}.~ábra). A vezetés alatt a DC-DC töltő és a napelem együtt kb.\ \qty{430}{W}-tal
+tölt; amikor az akkumulátor megtelik, a DC-DC áll le először, a napelem tovább tölt. A float
+szakaszban a hűtő kompresszorának minden bekapcsolását a napelem fedezi (a narancs
+csúcsok), az akkumulátor töltöttsége ezért alig változik. A második, felhős napon a
+napelem egyedül is visszatölti az éjszakai fogyasztást. A 48 óra energiamérlegét az
+\ref{fig:s5e}.~ábra mutatja: a hűtő \qty{679}{Wh}-t fogyasztott, a töltöttség
+\qty{70}{\percent}-ról \qty{92}{\percent}-ra nőtt, a minimum \qty{65}{\percent} volt.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{s5_48h}
+\caption{S5 -- 48 órás forgatókönyv: teljesítmények, akkumulátorfeszültség, töltöttség és hűtőhőmérséklet}
+\label{fig:s5}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{s5_energia}
+\caption{S5 -- A 48 órás forgatókönyv energiamérlege}
+\label{fig:s5e}
+\end{figure}
+
+\subsection{S6 -- Autonómia töltés nélkül}
+
+A legkedvezőtlenebb esetben a hűtő fagyasztóként (\qty{-18}{\celsius}) működik
+\qty{25}{\celsius}-os környezetben, és sem napelem, sem vezetés nem tölt
+(\ref{fig:s6}.~ábra). Az átlagos fogyasztás kb.\ \qty{31}{W}, az akkumulátor
+\num{2,6} nap alatt merül le annyira, hogy a hűtő L fokozatú akkuvédelme
+(\qty{10,1}{V}) lekapcsol. Ekkor a töltöttség már \qty{1}{\percent} alatti; az akkumulátor
+élettartama szempontjából kedvezőbb az M fokozat (\qty{11,4}{V} $\approx$ \qty{7}{\percent}
+$\soc$). A H fokozat ugyan nagyobb tartalékot hagy, de visszakapcsolási küszöbe
+(\qty{12,9}{V}) a lapos LiFePO4 görbén kb.\ \qty{30}{\percent} töltöttségnek felel meg, így
+lekapcsolás után a hűtő csak jelentős töltés után indul újra.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{s6_autonomia}
+\caption{S6 -- Autonómia: fagyasztó üzem töltés nélkül}
+\label{fig:s6}
+\end{figure}

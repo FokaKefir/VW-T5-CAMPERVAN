@@ -1,0 +1,30 @@
+\section*{Összefoglaló}
+\addcontentsline{toc}{section}{Összefoglaló}
+
+A dolgozat célja egy Volkswagen T5 lakóbusz 12~V-os, szigetüzemű energiarendszerének
+modellezése és szimulációja olyan részletességgel, hogy abból egy első lakóautó-építő is
+megértse a rendszer működését és a méretezés legfontosabb buktatóit. A vizsgált rendszer
+egy \qty{150}{Ah}-s LiFePO4 akkumulátorból és annak beépített akkumulátor-felügyeleti
+egységéből (BMS), egy \qty{150}{W}-os monokristályos napelemből és MPPT-töltésvezérlőből,
+a generátorról tápláló \qty{20}{A}-es DC-DC töltőből, valamint egy \qty{55}{l}-es
+kompresszoros hűtőládából áll.
+
+Az elemek matematikai modelljei: belső ellenállásos akkumulátormodell táblázatos
+nyugalmi feszültség--töltöttség jelleggörbével és töltés végi polarizációs taggal;
+adatlapi pontokra illesztett egydiódás napelemmodell; háromszakaszos
+(Bulk--Absorption--Float) töltési állapotgép; elsőrendű termikus hűtőmodell
+hiszterézises kétállású szabályozással. A maximális teljesítményű munkapont követését
+a Perturb \& Observe algoritmussal mutatjuk be. A modellek Python nyelven készültek;
+a rendszert egy pontos, áramforrás-alapú gyűjtősín-megoldó kapcsolja össze, a
+viselkedés pedig interaktív grafikus felületen is vizsgálható.
+
+A szimulációk szerint a DC-DC töltő az akkumulátort \qty{20}{\percent}-ról kb.
+\qty{6,3}{h} alatt tölti fel, a hűtő napi fogyasztása \qty{4}{\celsius}-on kb.
+\qty{360}{Wh}, \qty{-18}{\celsius}-on kb. \qty{740}{Wh}, töltés nélkül pedig a
+rendszer fagyasztó üzemben kb. \num{2,6} napig autonóm. Kulcsfontosságú gyakorlati
+eredmény, hogy az akkumulátor adatlapján szereplő \qty{14,6}{V}-os töltőfeszültség
+a BMS \qty{14,4}{V}-os túltöltés-védelmét kioldaná, ezért \qty{14,2}{V} választandó.
+
+\medskip
+\noindent\textbf{Kulcsszavak:} lakóbusz, LiFePO4 akkumulátor, BMS, napelem, MPPT,
+Perturb \& Observe, DC-DC töltő, CC--CV töltés, kompresszoros hűtő, szimuláció, Python.

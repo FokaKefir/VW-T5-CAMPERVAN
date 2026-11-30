@@ -1,0 +1,38 @@
+\section{Következtetések}
+
+A dolgozatban egy lakóbusz \qty{12}{V}-os energiarendszerének egyszerű, de fizikailag
+konzisztens modelljét készítettük el. A modellek a gyártói adatokból paraméterezhetők,
+a napelemmodell az adatlapi pontokat \qty{0,1}{\percent}-on belül visszaadja, a töltési
+állapotgép pedig a valós töltők viselkedését (Bulk--Absorption--Float, illetve lítium
+módban float nélküli leállás) követi. Az automatikus tesztek ellenőrzik az
+energiamérleget, a szakaszváltásokat, a BMS-határokat és a hűtő hiszterézisét.
+
+A szimulációk alapján a vizsgált rendszer nyári használatra jól méretezett: egy napos nap
+vagy egy óra vezetés fedezi a \qty{4}{\celsius}-os hűtő napi fogyasztását, a
+\qty{150}{Ah}-s akkumulátor pedig több napos tartalékot ad. Fagyasztó üzemben, illetve
+télen viszont a napelem kevés, ilyenkor a vezetés közbeni töltésre kell támaszkodni.
+
+\subsection*{Gyakorlati tanácsok első lakóautó-építőknek}
+\begin{enumerate}
+  \item \textbf{A töltőfeszültséget a BMS-hez, ne csak az adatlaphoz igazítsuk.} Ebben a
+    rendszerben \qty{14,2}{V} a helyes érték: a \qty{14,6}{V} a BMS kioldását okozná.
+  \item \textbf{A LiFePO4 feszültsége nem árulja el a töltöttséget.} \qtyrange{20}{90}{\percent}
+    között mindössze \qty{0,6}{V} a különbség; a töltöttséget a BMS (Bluetooth) vagy egy
+    söntös akkumulátor-monitor mutatja megbízhatóan.
+  \item \textbf{A DC-DC töltőt a D+ jel engedélyezze}, így álló motornál nem meríti le az
+    indítóakkumulátort; lítium módban (float nélkül) kell üzemeltetni.
+  \item \textbf{Az MPPT-t az akkumulátorhoz kell előbb csatlakoztatni}, és csak utána a
+    napelemhez, mert a vezérlő az akkumulátorról állapítja meg a rendszerfeszültséget.
+  \item \textbf{A hűtő a legnagyobb fogyasztó.} Minden fok számít: \qty{4}{\celsius} helyett
+    \qty{-18}{\celsius} kétszeres fogyasztást jelent; árnyékos, szellőző hely és ritka nyitogatás
+    ajánlott. A hűtő akkuvédelmét LiFePO4-hez M fokozatra érdemes állítani.
+  \item \textbf{0 °C alatt a LiFePO4 nem tölthető.} Az akkumulátort az utastérben, fagytól
+    védett helyen kell elhelyezni.
+  \item \textbf{Minden ágba biztosíték kell}, az akkumulátorhoz minél közelebb, a
+    kábelkeresztmetszetet a biztosítékhoz méretezve.
+\end{enumerate}
+
+\subsection*{Továbbfejlesztési lehetőségek}
+A modell pontosítható az akkumulátor RC-tagos (dinamikus) modelljével, a besugárzás
+valós, napszakos idősorával (pl.\ PVGIS adatbázis), a kábelek feszültségesésével, valamint
+a hűtő paramétereinek méréssel történő identifikálásával.

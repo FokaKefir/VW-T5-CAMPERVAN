@@ -1,0 +1,60 @@
+\section{Méretezési megfontolások}
+
+\subsection{Töltőfeszültség megválasztása}
+
+A rendszer legfontosabb beállítása a töltők abszorpciós feszültsége. Az akkumulátor
+adatlapja \qty{14,6(2)}{V} szabványos töltőfeszültséget ad meg, ugyanakkor a BMS
+\qty{14,4}{V} felett letiltja a töltést \cite{humsienk_bat}. Ha a töltőt \qty{14,6}{V}-ra
+állítanánk, a töltés végén a BMS kioldana, az akkumulátor lekapcsolódna a töltőről, ami a
+töltő és a sín szempontjából is kedvezőtlen. A cellakiegyenlítés \qty{14,1}{V} felett indul,
+ezért a választott érték:
+\begin{equation}
+  \qty{14,1}{V} < U_{abs} = \qty{14,2}{V} < \qty{14,4}{V}.
+  \label{eq:uabs}
+\end{equation}
+Ehhez a DC-DC töltőn lítium mód (SW5 = OFF), ,,Type 2'' tartomány és SW1 = ON, SW2 = OFF
+állás tartozik \cite{vevor_dcdc}; az MPPT-n a LiFePO4 előbeállítás
+($U_{abs}=\qty{14,2}{V}$, $U_{fl}=\qty{13,5}{V}$) használható \cite{victron_mppt}.
+Az, hogy a modell a hibás beállítást is helyesen kezeli, automatikus teszttel is
+ellenőrizve van: \qty{14,6}{V}-os alapjelnél a szimulált BMS valóban kiold.
+
+\subsection{Energiamérleg}
+
+A szolgáltató akkumulátor tárolt energiája és a \qtyrange{10}{100}{\percent} tartományban
+hasznosítható része:
+\begin{equation}
+  E_n = Q_n U_n = \qty{150}{Ah}\cdot\qty{12,8}{V} = \qty{1920}{Wh}, \qquad
+  E_h \approx 0{,}9\,E_n \approx \qty{1730}{Wh}.
+  \label{eq:energia}
+\end{equation}
+A napelem napi termelése a csúcsnapsütéses órák számával ($H$, kWh/m$^2$/nap)
+becsülhető \cite{masters2013}: $E_{pv}\approx P_{STC}\,H\,\eta_{rsz}$. Vízszintes, nyári
+$H\approx 5$ és $\eta_{rsz}\approx 0{,}8$ rendszerhatásfok mellett
+$E_{pv}\approx\qty{600}{Wh}$/nap, télen ($H\approx 1$) csak kb.\ \qty{120}{Wh}/nap.
+A DC-DC töltő egy óra vezetés alatt kb.\ \qty{20}{A}\,$\cdot$\,\qty{13,5}{V}\,$\approx$\,\qty{270}{Wh}-t
+juttat az akkumulátorba. A fogyasztói oldalon a hűtő dominál (\ref{sec:huto}.~szakasz):
+\qty{4}{\celsius}-on kb.\ \qtyrange{290}{455}{Wh}/nap, fagyasztóként
+\qtyrange{650}{810}{Wh}/nap a környezeti hőmérséklettől függően. Nyáron tehát egy napos
+nap a hűtő fogyasztását fedezi, felhős időben vagy télen viszont a vezetés közbeni
+töltés nélkülözhetetlen.
+
+\subsection{Az elemek illesztése és a védelmek}
+
+\begin{itemize}
+  \item \textbf{MPPT feszültségtartomány.} A napelem üresjárási feszültsége \qty{-10}{\celsius}-on
+    $U_{oc}(1-0{,}0029\cdot(-35))\approx\qty{27,3}{V}$, jóval a \qty{75}{V}-os határ alatt.
+    Forró panelnél (\qty{65}{\celsius}) $U_{mp}\approx\qty{18,6}{V}$, ami még elegendően meghaladja
+    az akkumulátor \qty{14,2}{V}-os töltőfeszültségét a buck-típusú MPPT működéséhez.
+  \item \textbf{MPPT áram.} $P_{\mathrm{MPP}}/\Ubat\approx 162/13{,}3\approx\qty{12,2}{A}<\qty{15}{A}$,
+    tehát a vezérlő nem korlátoz; egy második, azonos panel már \qty{15}{A} fölé vinné az áramot.
+  \item \textbf{Generátor.} A DC-DC bemenő árama (\ref{eq:gen}) alapján kb.\ \qty{22,5}{A},
+    ami a kb.\ \qty{130}{A}-es generátor terhelhetőségének kis része.
+  \item \textbf{BMS.} A legnagyobb sínáram (töltés: \qty{15}{A}+\qty{20}{A}, kisütés: kb.\
+    \qty{5}{A}) messze a \qty{150}{A}-es BMS-határ alatt van.
+  \item \textbf{Biztosítékok.} Ökölszabályként a legnagyobb üzemi áram kb.\ 1,25-szöröse:
+    MPPT--akku \qty{20}{A}, DC-DC kimenet \qty{25}{A}, DC-DC bemenet \qty{30}{A}, hűtő
+    \qty{10}{A}, panel oldalon az adatlapi \qty{10}{A}-es soros biztosíték; a kábel
+    keresztmetszetét a biztosítékhoz kell választani.
+  \item \textbf{Hidegben töltés.} \qty{0}{\celsius} alatt a BMS nem enged töltést; télen az
+    akkumulátort az utastérben, fűtött helyen kell elhelyezni.
+\end{itemize}

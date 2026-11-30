@@ -1,0 +1,164 @@
+\section{Az elemek matematikai modellje}
+
+\subsection{LiFePO4 akkumulátor}
+
+Az akkumulátor töltöttségét coulomb-számlálással követjük:
+\begin{equation}
+  \frac{\mathrm{d}\,\soc}{\mathrm{d}t} = \frac{\eta_c\,\Ibat}{3600\,Q_n} - \frac{\sigma}{t_{\text{hó}}}\,\soc ,
+  \label{eq:soc}
+\end{equation}
+ahol $\eta_c=0{,}99$ a töltési coulomb-hatásfok (kisütéskor 1), $Q_n=\qty{150}{Ah}$, a
+második tag pedig az adatlapi $\sigma=\qty{3}{\percent}$/hó önkisülés ($t_{\text{hó}}$ egy hónap
+másodpercben).
+
+A kapocsfeszültséget belső ellenállásos (Rint) modell adja \cite{he2011}:
+\begin{equation}
+  \Ubat = \Uocv(\soc) + R(\soc, \Ibat)\,\Ibat .
+  \label{eq:rint}
+\end{equation}
+A nyugalmi feszültség $\Uocv(\soc)$ függvényét a LiFePO4 cellák jellemző táblázatából
+(\ref{tab:ocv}.~táblázat) lineáris interpolációval kapjuk. Jól látható a LiFePO4 kémia
+legfontosabb tulajdonsága: \qtyrange{20}{90}{\percent} között a feszültség mindössze
+\qty{0,6}{V}-ot változik, így a töltöttség a feszültségből csak pontatlanul becsülhető.
+
+\begin{table}[H]
+\centering\small
+\caption{Nyugalmi feszültség a töltöttség függvényében (12 V-os LiFePO4)}
+\label{tab:ocv}
+\begin{tabular}{@{}l *{12}{c}@{}}
+\toprule
+$\soc$ [\%] & 0 & 10 & 20 & 30 & 40 & 50 & 60 & 70 & 80 & 90 & 95 & 100 \\
+$\Uocv$ [V] & 10,0 & 12,0 & 12,8 & 12,9 & 13,0 & 13,05 & 13,1 & 13,2 & 13,3 & 13,4 & 13,5 & 13,6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A tisztán ohmos modell nem adná vissza a töltés végén megfigyelhető meredek
+feszültségemelkedést (a gyártói töltési görbén \qty{100}{\percent} közelében a feszültség
+\qty{14,4}{V} fölé ugrik \cite{humsienk_bat}). Ezt egy empirikus, csak töltéskor ható
+polarizációs taggal vesszük figyelembe:
+\begin{equation}
+  R(\soc,\Ibat) =
+  \begin{cases}
+    R_0, & \Ibat \le 0,\\[2pt]
+    R_0\left[1 + k\,\mathrm{e}^{(\soc-1)/s}\right], & \Ibat > 0,
+  \end{cases}
+  \label{eq:rknee}
+\end{equation}
+ahol $R_0=\qty{10}{\milli\ohm}$, $k=30$ és $s=0{,}01$. A tag hatására állandó töltőfeszültség
+mellett az áram teli akkumulátor közelében természetes módon lecseng, ami az abszorpciós
+szakasz jellegzetes görbéjét adja, áram nélkül viszont a feszültség visszaáll a nyugalmi
+értékre.
+
+\paragraph{BMS.} Az akkumulátor-felügyelet a gyártói határokkal \cite{humsienk_bat}
+hiszterézises logikaként működik: $\Ubat>\qty{14,4}{V}$ esetén letiltja a töltést (újra
+engedélyez, ha $\Uocv<\qty{13,6}{V}$), $\Ubat<\qty{9,2}{V}$ esetén a kisütést (újra
+engedélyez $\Ubat>\qty{10,8}{V}$ felett), továbbá \qty{0}{\celsius} alatt és
+\qty{65}{\celsius} felett nem enged töltést, \qty{70}{\celsius} felett és
+\qty{-20}{\celsius} alatt kisütést.
+
+\subsection{Napelem}
+
+A napelemet az egydiódás modell írja le \cite{villalva2009,desoto2006}:
+\begin{equation}
+  I_{pv} = I_{ph} - I_0\left[\exp\!\left(\frac{U_{pv}+I_{pv}R_s}{n N_s U_T}\right)-1\right]
+          - \frac{U_{pv}+I_{pv}R_s}{R_{sh}} .
+  \label{eq:sdm}
+\end{equation}
+Az öt paramétert ($I_{ph}$, $I_0$, $n$, $R_s$, $R_{sh}$) az adatlapi $U_{oc}$, $I_{sc}$,
+$U_{mp}$, $I_{mp}$ értékekre és a hőfoktényezőkre illesztettük ($N_s=36$ cella) a De Soto
+eljárással \cite{desoto2006,holmgren2018}. Az illesztés eredménye referenciakörülmények
+(STC: \qty{1000}{\watt\per\square\metre}, \qty{25}{\celsius}) között: $I_{ph}=\qty{7,50}{A}$,
+$I_0=\qty{1,7e-11}{A}$, $nN_sU_T=\qty{0,925}{V}$, $R_s=\qty{0,115}{\ohm}$,
+$R_{sh}=\qty{454}{\ohm}$. Ezekkel a modell az adatlapi \qty{150}{W}-ot \qty{0,1}{\percent}-on
+belül reprodukálja. A besugárzás- és hőmérsékletfüggést a De Soto-féle átszámítás adja:
+$I_{ph}\propto G$, $I_0$ pedig a cellahőmérséklettel exponenciálisan nő.
+
+A felhasználó négy állapot közül választhat (\ref{tab:pvallapot}.~táblázat). A
+,,napos'' állapot besugárzását úgy választottuk, hogy a teljesítmény a valóságban mért
+\qtyrange{150}{170}{W} tartomány közepére essen.
+
+\begin{table}[H]
+\centering\small
+\caption{A napelem üzemállapotai és a modellből számított MPP-teljesítmény}
+\label{tab:pvallapot}
+\begin{tabular}{@{}l c c c@{}}
+\toprule
+Állapot & $G$ [W/m$^2$] & $T_c$ [°C] & $P_{\mathrm{MPP}}$ [W] \\
+\midrule
+Ki (lekötve) & -- & -- & 0 \\
+Sötét & 0 & 25 & 0 \\
+Felhős & 680 & 25 & 101,7 \\
+Napos & 1080 & 25 & 162,2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{MPPT-töltésvezérlő}
+
+Az MPPT egy DC-DC konverter, amely a napelem munkaponti feszültségét a
+maximális teljesítményű pontba szabályozza, a kimenetén pedig az akkumulátor töltési
+szakaszának megfelelő áramot vagy feszültséget állít elő. A rendszerszimulációban a
+követést ideálisnak tekintjük, a kimenőáram:
+\begin{equation}
+  I_{\mathrm{MPPT}} = \min\!\left(I_{max},\ \frac{\eta_{\mathrm{MPPT}}\,P_{\mathrm{MPP}}}{\Ubat}\right),
+  \qquad I_{max}=\qty{15}{A},\ \eta_{\mathrm{MPPT}}=0{,}98,
+  \label{eq:mppt}
+\end{equation}
+amelyet feszültségkorlátos szakaszban (Absorption, Float) a szabályozó tovább csökkent,
+vagyis a munkapontot az MPP-ből elviszi. Magát a követési algoritmust (P\&O) a
+\ref{sec:po}.~szakasz mutatja be.
+
+\subsection{DC-DC töltő és generátor}
+
+A DC-DC töltő az indítóakkumulátor feszültségéből állítja elő a szolgáltató akkumulátor
+töltőfeszültségét. Engedélyező jele a kapcsoló és a D+ jel logikai ÉS kapcsolata:
+\begin{equation}
+  e_{\mathrm{DC}} = s_{\text{kapcsoló}} \wedge s_{\mathrm{D+}} .
+  \label{eq:dcen}
+\end{equation}
+A kimenet ugyanazt a háromszakaszos logikát követi, mint az MPPT, $I_{max}=\qty{20}{A}$
+árammal, de lítium módban nincs float szakasz: az abszorpció végén a töltő leáll
+\cite{vevor_dcdc}. A generátor terhelése a teljesítménymérlegből:
+\begin{equation}
+  I_{gen} = \frac{\Ubat\, I_{\mathrm{DC}}}{\eta_{\mathrm{DC}}\, U_{gen}}, \qquad \eta_{\mathrm{DC}} \approx 0{,}90,\ U_{gen}=\qty{14}{V}.
+  \label{eq:gen}
+\end{equation}
+
+\subsection{Kompresszoros hűtőláda}
+
+A hűtőt elsőrendű termikus modellel írjuk le \cite{incropera2011}: a doboz és a tartalom
+egyetlen $C_{th}$ hőkapacitás, amely $R_{th}$ hőellenálláson keresztül cserél hőt a
+környezettel, a kompresszor pedig $\dot Q_h$ hőt von el:
+\begin{equation}
+  C_{th}\frac{\mathrm{d}T_h}{\mathrm{d}t} = \frac{T_a - T_h}{R_{th}} - u\,\dot Q_h ,
+  \qquad u\in\{0,1\}.
+  \label{eq:fridge}
+\end{equation}
+Az elektromos teljesítmény $P_h = u\,P_{komp} + P_{\text{kész}}$. A paraméterek becsült értékei
+(az adatcímke és mérés alapján pontosítandók): $P_{komp}=\qty{55}{W}$,
+$P_{\text{kész}}=\qty{1}{W}$, $\dot Q_h=\qty{60}{W}$, $R_{th}=\qty{1,33}{\kelvin\per\watt}$ (kb.\
+\qty{5}{cm} poliuretán szigetelés, \qty{1,5}{\square\metre} felület), $C_{th}=\qty{30}{\kilo\joule\per\kelvin}$
+(doboz és kb.\ \qty{5}{kg} tartalom). A termikus időállandó
+\begin{equation}
+  \tau = R_{th}C_{th} \approx \qty{11,1}{h},
+  \label{eq:tau}
+\end{equation}
+vagyis kikapcsolt hűtő esetén a belső hőmérséklet nagyon lassan közelít a környezetihez.
+A hűtő beépített akkuvédelme a sínfeszültség alapján kapcsol le és vissza
+(L: \num{10,1}/\qty{11,1}{V}, M: \num{11,4}/\qty{12,6}{V}, H: \num{11,8}/\qty{12,9}{V}).
+
+\subsection{A gyűjtősín és a szimulációs lépés}
+
+A töltőket feszültségkorlátos áramforrásként, a hűtőt áramnyelőként modellezzük. A
+sínen Kirchhoff csomóponti törvénye érvényes:
+\begin{equation}
+  \Ibat = I_{\mathrm{MPPT}} + I_{\mathrm{DC}} - I_h, \qquad I_h = P_h/\Ubat .
+  \label{eq:bus}
+\end{equation}
+Ha egy töltő a teljes áramával a saját $U_{set}$ alapjele fölé emelné a feszültséget, akkor
+feszültségszabályozó (CV) üzembe kerül, és pontosan annyi áramot ad, hogy
+$\Ubat=U_{set}$ teljesüljön; ezt (\ref{eq:rint}) alapján zárt alakban számítjuk. Azonos
+alapjelnél a DC-DC töltőt fogjuk vissza először, így a napenergia elsőbbséget kap.
+A szimuláció $\Delta t=\qty{1}{s}$ lépésközzel, explicit Euler-módszerrel integrálja
+(\ref{eq:soc}) és (\ref{eq:fridge}) egyenleteket.

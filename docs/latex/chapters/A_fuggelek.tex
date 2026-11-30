@@ -1,0 +1,69 @@
+\section{Függelék: a Python szimulációs modell}
+\label{app:python}
+
+A tantárgyi követelményekben szereplő Matlab Simulink modell helyett a rendszer
+Python nyelven készült. A modell blokkjai a Simulink-blokkoknak megfelelő, önálló
+osztályok; a teljes forráskód a leadott mappában található.
+
+\begin{table}[H]
+\centering\small
+\caption{A szimulációs csomag felépítése (\texttt{src/campervan\_energy})}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+Modul & Tartalom \\
+\midrule
+\texttt{params.py} & az összes paraméter (adatlapi értékek és feltételezések) \\
+\texttt{models/battery.py} & akkumulátor (\ref{eq:soc})--(\ref{eq:rknee}) és BMS \\
+\texttt{models/pv.py} & egydiódás napelemmodell (\ref{eq:sdm}), paraméterillesztés \\
+\texttt{models/mppt.py} & P\&O algoritmus (\ref{eq:po}) \\
+\texttt{models/charge\_controller.py} & háromszakaszos töltési állapotgép (\ref{fig:allapotgep}.~ábra) \\
+\texttt{models/fridge.py} & hűtő termikus modellje (\ref{eq:fridge}) és termosztátja (\ref{eq:thermo}) \\
+\texttt{bus.py} & gyűjtősín-megoldó (\ref{eq:bus}), (\ref{eq:icv}) \\
+\texttt{system.py} & a teljes rendszer egy szimulációs lépése \\
+\texttt{scenarios.py} & az S1--S6 forgatókönyvek \\
+\texttt{ui/app.py} & interaktív grafikus felület \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A rendszer egy szimulációs lépésének (egyszerűsített) menete:
+\begin{lstlisting}[language=Python]
+def step(self, dt=1.0):
+    p_mpp = self.pv.mpp_for_state(inp.pv_state).p_mp      # napelem MPP
+    self.mppt.enable(p_mpp > 0.5)
+    self.dcdc.enable(inp.engine_running and inp.dcdc_switch)  # kapcsoló ÉS D+
+    self.fridge.control(self.u_bus)                         # termosztát + akkuvédelem
+    i_load = self.fridge.power() / self.u_bus
+    sources = [Source(i_mppt_max, self.mppt.u_set, priority=1),
+               Source(i_dcdc_max, self.dcdc.u_set, priority=0)]
+    sol = solve_bus(self.battery, sources, i_load, ...)     # Kirchhoff + CV korlát
+    self.battery.step(sol.i_batt, dt)                       # SOC (Euler)
+    self.fridge.step(t_ambient, dt)                         # hőmérséklet (Euler)
+    self.mppt.update(sol.u, i_mppt, sol.limited[0], dt)     # szakaszváltás
+    self.dcdc.update(sol.u, i_dcdc, sol.limited[1], dt)
+    self.bms.update(sol.u, self.battery.ocv(), t_ambient, self.battery.soc)
+\end{lstlisting}
+
+\paragraph{Interaktív felület.} A felület (\ref{fig:ui}.~ábra) bal oldalán állítható a
+napelem állapota (ki / sötét / felhős / napos), a DC-DC kapcsoló és a motor (D+) állapota,
+a hűtő be- és kikapcsolása, referencia-hőmérséklete (\qtyrange{-20}{20}{\celsius}) és
+akkuvédelmi fokozata, valamint a környezeti hőmérséklet. Tesztelés céljából az akkumulátor
+töltöttsége (\qtyrange{0}{100}{\percent}) és a hűtő belső hőmérséklete azonnal átírható. A
+töltöttség százalékban, amperórában és wattórában jelenik meg, a töltők aktuális szakasza
+szövegesen. A jobb oldali élő görbék az akkufeszültséget, az áramokat, a teljesítményeket,
+a töltöttséget és a hűtő hőmérsékletét mutatják; a szimuláció 3600-szoros sebességig
+gyorsítható, az adatok CSV-be, a görbék PNG-be menthetők.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{ui_kepernyokep}
+\caption{Az interaktív szimulátor felülete járó motornál és napsütésben (3600-szoros gyorsítás)}
+\label{fig:ui}
+\end{figure}
+
+\paragraph{Futtatás.}
+\begin{lstlisting}
+.venv\Scripts\python -m campervan_energy.ui.app      # interaktív felület
+.venv\Scripts\python scripts\run_simulations.py      # S1-S6 + ábrák
+.venv\Scripts\python -m pytest                       # automatikus tesztek
+\end{lstlisting}

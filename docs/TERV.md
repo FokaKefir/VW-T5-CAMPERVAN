@@ -99,7 +99,7 @@ $$ C_{th}\,\frac{dT_b}{dt} = \frac{T_{környezet} - T_b}{R_{th}} - u(t)\,\dot Q_
 - Termosztát: $u = 1$, ha $T_b > T_{ref} + \Delta$; $u = 0$, ha $T_b < T_{ref} - \Delta$ (Δ ≈ 1 °C).
 - Elektromos teljesítmény: $P_{hűtő} = u \cdot P_{komp}$ (~45–60 W, **adatcímkéről ellenőrizendő**) + kis készenléti fogyasztás.
 - $R_{th}C_{th}$ időállandó: több óra → kikapcsolt állapotban nagyon lassan melegszik (ahogy a valóságban).
-- Akkuvédelem (L/M/H lekapcsolási feszültség) – fontos tanulság: a lapos LiFePO4 görbe miatt a H fokozat túl korán lekapcsolhat, ajánlott az L.
+- Akkuvédelem (L/M/H lekapcsolási feszültség) – szimuláció alapján: L (10,1 V) szinte teljesen lemeríti az akkut, H visszakapcsolása (12,9 V) csak ~30 % SOC-nál történik → LiFePO4-hez az **M** ajánlott.
 - UI: Be/Ki, referencia −20…+20 °C, belső hőmérséklet azonnali beírása tesztként, környezeti hőmérséklet.
 
 ---
@@ -154,7 +154,7 @@ src/campervan_energy/
   system.py      gyűjtősín + egy szimulációs lépés (step)
   scenarios.py   S1–S6 előre definiált forgatókönyvek
   plots.py       egységes stílusú matplotlib ábrák (PDF a LaTeX-hez)
-app/             PySide6 + pyqtgraph UI
+  ui/app.py      PySide6 + pyqtgraph UI
 configs/         paraméterek (YAML): akku, panel, töltők, hűtő
 scripts/         szimulációk futtatása → docs/latex/figures/
 tests/           pytest: SOC-mérleg, állapotgép-átmenetek, BMS-határok, hűtő hiszterézis

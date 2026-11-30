@@ -1,0 +1,34 @@
+\section{Bevezető}
+
+A lakóautók és átépített kisbuszok (,,campervan'') egyre népszerűbbek, és ezekben az
+elektromos energiát jellemzően egy, a jármű indítóakkumulátorától független
+\emph{szolgáltató akkumulátor} biztosítja. Ennek töltése két forrásból történik: menet
+közben a motor generátoráról, állás közben pedig a tetőre szerelt napelemről. A rendszer
+így egy kisméretű, megújuló forrást is tartalmazó szigetüzemű (off-grid) energiarendszer,
+amelyben ugyanazok a kérdések merülnek fel, mint a nagyobb rendszerekben: a forrás
+munkapontjának optimalizálása, a tároló kímélő töltése és a fogyasztás és termelés
+egyensúlya.
+
+A napelemek modellezésére az egydiódás helyettesítő kapcsolás a legelterjedtebb
+megközelítés \cite{villalva2009,desoto2006}, amelynek öt paramétere az adatlapi
+pontokból meghatározható. A napelem változó besugárzás mellett csak akkor adja le a
+maximális teljesítményét, ha a töltésvezérlő a munkapontot folyamatosan a maximális
+teljesítményű pontban (MPP) tartja; erre számos MPPT eljárás ismert \cite{esram2007},
+amelyek közül a Perturb \& Observe (P\&O) a legegyszerűbb és legelterjedtebb
+\cite{femia2005}.
+
+A lítium-vas-foszfát (LiFePO4) akkumulátorok \cite{padhi1997} a lakóautókban kiszorítják
+az ólomakkumulátorokat: nagyobb a használható kapacitásuk, hosszabb az élettartamuk, és
+kisebb a tömegük. Elektromos viselkedésük leírására egyenértékű áramköri modelleket
+használnak \cite{chen2006,he2011}, amelyek közül a legegyszerűbb a belső ellenállásos
+(Rint) modell. A LiFePO4 cellák nyugalmi feszültsége a töltöttség széles tartományában
+szinte állandó, ami a töltöttség feszültségből való becslését megnehezíti, és a töltők,
+illetve védelmek beállításánál külön figyelmet igényel.
+
+A dolgozat egy konkrét, valós alkatrészekből összeállított rendszert vizsgál. Célja
+kettős: egyrészt az elemek matematikai modelljének és szabályozási struktúráinak
+bemutatása, másrészt olyan szimulációs eszköz készítése, amellyel egy első lakóautó-építő
+kipróbálhatja, mi történik a rendszerben különböző helyzetekben (vezetés, napsütés,
+felhőzet, éjszaka). A tantárgyi követelményekben szereplő Matlab Simulink modell helyett
+a modellek Python nyelven készültek \cite{holmgren2018,pyqtgraph}; a felépítést a
+függelék ismerteti.

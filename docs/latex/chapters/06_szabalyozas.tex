@@ -1,0 +1,114 @@
+\section{A szabályozási struktúrák}
+
+\subsection{Háromszakaszos töltés (CC--CV--Float)}
+
+Mindkét töltő ugyanazt az állapotgépet valósítja meg (\ref{fig:allapotgep}.~ábra). Bulk
+(CC) szakaszban a töltő a maximális áramot adja, amíg a kapocsfeszültség el nem éri
+$U_{abs}$-t. Absorption (CV) szakaszban a feszültség állandó, az áram lecseng; a szakasz
+akkor ér véget, ha az áram $I_{tail}=0{,}02\,C=\qty{3}{A}$ alá csökken, vagy letelik a
+\qty{2}{h}-s időkorlát. Ezután az MPPT float szakaszba lép ($U_{fl}=\qty{13,5}{V}$), amelyben
+a fogyasztókat a napelem táplálja, az akkumulátor pedig pihen; a DC-DC töltő lítium módban
+kikapcsol (,,Kész''). Ha a feszültség $U_{rb}=\qty{13,2}{V}$ alá esik, újra Bulk következik.
+LiFePO4 akkumulátornál a float szakasz célja nem a csepptöltés (erre nincs szükség), hanem
+az, hogy a napenergia közvetlenül a fogyasztókat lássa el.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  st/.style={draw, rounded corners=6pt, minimum width=24mm, minimum height=9mm, align=center, font=\small},
+  lab/.style={font=\scriptsize, align=center},
+  >=Stealth, node distance=8mm and 22mm]
+  \node[st] (off) {Ki};
+  \node[st, right=of off] (bulk) {Bulk (CC)\\$I=I_{max}$};
+  \node[st, right=of bulk] (abs) {Absorption (CV)\\$\Ubat=U_{abs}$};
+  \node[st, below=14mm of abs] (fl) {Float / Kész\\$\Ubat=U_{fl}$ / $I=0$};
+  \draw[->] (off) -- node[lab, above]{engedélyezés} (bulk);
+  \draw[->] (bulk) -- node[lab, above]{$\Ubat\ge U_{abs}$} (abs);
+  \draw[->] (abs) -- node[lab, right]{$I<I_{tail}$ vagy\\$t_{abs}>t_{max}$} (fl);
+  \draw[->] (fl) -| node[lab, below, pos=0.25]{$\Ubat<U_{rb}$} (bulk);
+  \draw[->, dashed] (bulk.north) -- ++(0,6mm) -| node[lab, above, pos=0.25]{tiltás (minden állapotból)} (off.north);
+\end{tikzpicture}
+\caption{A háromszakaszos lítium töltés állapotgépe}
+\label{fig:allapotgep}
+\end{figure}
+
+A valós töltőkben a CC és CV szakaszt egy kaszkád szabályozás valósítja meg
+(\ref{fig:ccvc}.~ábra): a külső feszültségszabályozó (PI) kimenetét egy minimumválasztó
+korlátozza a maximális áramra, ez adja a belső áramszabályozó alapjelét. Amíg a feszültség
+az alapjel alatt van, a PI-szabályozó telítésben van, és az áramkorlát érvényesül (CC); az
+alapjel elérésekor a feszültségszabályozó veszi át az irányítást (CV). A
+rendszerszimulációban a belső hurkokat a töltési folyamathoz képest végtelenül gyorsnak
+tekintjük, és a CV-áramot a (\ref{eq:rint}) összefüggésből közvetlenül számítjuk:
+\begin{equation}
+  I_{CV} = \frac{U_{abs}-\Uocv(\soc)}{R(\soc,\Ibat)},\qquad
+  I_{\text{töltő}} = \min\left(I_{max},\ I_{CV} + I_h - I_{\text{más}}\right).
+  \label{eq:icv}
+\end{equation}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  blk/.style={draw, minimum height=8mm, minimum width=14mm, align=center, font=\small},
+  sum/.style={draw, circle, inner sep=1.5pt, font=\scriptsize},
+  >=Stealth, node distance=9mm]
+  \node (ref) {$U_{set}$};
+  \node[sum, right=of ref] (s1) {$\Sigma$};
+  \node[blk, right=of s1] (pi) {PI};
+  \node[blk, right=of pi] (min) {min};
+  \node[sum, right=of min] (s2) {$\Sigma$};
+  \node[blk, right=of s2] (ireg) {áram-\\szabályozó};
+  \node[blk, right=of ireg] (conv) {konverter\\+ akku};
+  \node[above=6mm of min] (imax) {$I_{max}$};
+  \draw[->] (ref) -- node[above, pos=0.8, font=\scriptsize]{$+$} (s1);
+  \draw[->] (s1) -- (pi);
+  \draw[->] (pi) -- node[above, font=\scriptsize]{$I_{CV}$} (min);
+  \draw[->] (imax) -- (min);
+  \draw[->] (min) -- node[above, font=\scriptsize]{$I_{ref}$} (s2);
+  \draw[->] (s2) -- (ireg);
+  \draw[->] (ireg) -- (conv);
+  \draw[->] (conv.east) -- ++(6mm,0) node[right]{$\Ubat$};
+  \draw[->] ($(conv.east)+(3mm,0)$) |- ++(0,-12mm) -| node[pos=0.95, left, font=\scriptsize]{$-$} (s1);
+  \draw[->] ($(conv.south)$) -- ++(0,-5mm) -| node[pos=0.9, left, font=\scriptsize]{$-$} node[pos=0.5, below, font=\scriptsize]{$I$} (s2);
+\end{tikzpicture}
+\caption{A CC--CV töltés kaszkád szabályozási struktúrája}
+\label{fig:ccvc}
+\end{figure}
+
+\subsection{Maximális teljesítményű munkapont követése (P\&O)}
+\label{sec:po}
+
+A Perturb \& Observe eljárás \cite{femia2005,esram2007} a napelem munkaponti
+feszültségét periodikusan $\Delta U$ értékkel megváltoztatja, és a teljesítmény
+változásának előjeléből dönti el a következő lépés irányát:
+\begin{equation}
+  U_{pv}[k+1] = U_{pv}[k] + d[k]\,\Delta U, \qquad
+  d[k] = \begin{cases} \phantom{-}d[k-1], & P_{pv}[k] \ge P_{pv}[k-1],\\ -d[k-1], & P_{pv}[k] < P_{pv}[k-1]. \end{cases}
+  \label{eq:po}
+\end{equation}
+Mivel a P--U görbe az MPP-ben maximális, a munkapont állandósult állapotban az MPP
+körül $\pm\Delta U$ amplitúdóval oszcillál. A $\Delta U$ megválasztása kompromisszum:
+nagyobb lépés gyorsabb követést, de nagyobb állandósult veszteséget okoz. A szimulációban
+$\Delta U=\qty{0,2}{V}$ és $T_s=\qty{50}{ms}$ mintavételi idő szerepel.
+
+\subsection{A hűtő kétállású szabályozása}
+
+A kompresszort hiszterézises (kétállású) termosztát kapcsolja:
+\begin{equation}
+  u(t) = \begin{cases}
+    1, & T_h > T_{ref} + \Delta, \\
+    0, & T_h < T_{ref} - \Delta, \\
+    u(t^-), & \text{különben,}
+  \end{cases}
+  \qquad \Delta = \qty{1}{K}.
+  \label{eq:thermo}
+\end{equation}
+A hiszterézis megakadályozza a kompresszor túl gyakori kapcsolgatását. Az átlagos
+elektromos teljesítmény állandósult állapotban a (\ref{eq:fridge}) egyenletből adódik:
+a kompresszor bekapcsolási aránya $D=(T_a-T_{ref})/(R_{th}\dot Q_h)$, így
+\begin{equation}
+  \bar P_h \approx P_{\text{kész}} + D\,P_{komp} = P_{\text{kész}} + \frac{T_a - T_{ref}}{R_{th}\,\dot Q_h}\,P_{komp}.
+  \label{eq:pavg}
+\end{equation}
+Ebből látszik, hogy a fogyasztás a hőmérséklet-különbséggel lineárisan nő, tehát a hűtő
+árnyékos, jól szellőző helyre szerelése és a referencia észszerű megválasztása a
+leghatékonyabb energiatakarékossági lépés.

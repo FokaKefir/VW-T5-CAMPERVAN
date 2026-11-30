@@ -1,0 +1,70 @@
+\section{A vizsgált rendszer felépítése}
+
+A rendszer tömbvázlatát az \ref{fig:rendszer}.~ábra mutatja. Az összes elem egy közös
+\qty{12}{V}-os gyűjtősínre csatlakozik, amelynek feszültsége a szolgáltató akkumulátor
+kapocsfeszültségével egyezik meg. A napelem energiáját az MPPT-töltésvezérlő, a generátor
+energiáját az indítóakkumulátoron keresztül a DC-DC töltő juttatja a sínre. A DC-DC töltő
+csak akkor üzemel, ha a kézi kapcsoló be van kapcsolva, és a generátor D+ jele szerint jár a
+motor; így álló motornál nem meríti le az indítóakkumulátort. Minden ág saját
+biztosítékkal védett (F1--F4).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1mm, y=1mm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=10mm,
+              minimum width=24mm, font=\small},
+  fuse/.style={draw, fill=white, minimum width=6mm, minimum height=3mm, inner sep=0pt,
+               font=\scriptsize},
+  >=Stealth]
+  \node[box] (pv)    at (0,0)    {Napelem\\150 W};
+  \node[box] (mppt)  at (35,0)   {MPPT\\75/15};
+  \node[box] (alt)   at (0,-22)  {Generátor\\$\sim$130 A};
+  \node[box] (start) at (35,-22) {Indító-\\akkumulátor};
+  \node[box] (dcdc)  at (75,-22) {DC-DC\\20 A};
+  \node[box] (bat)   at (128,0)  {LiFePO4 150 Ah\\+ BMS};
+  \node[box] (fr)    at (128,-22){Hűtőláda\\55 L};
+  \draw[line width=2.2pt] (100,8) -- (100,-30) node[below, font=\small] {12 V sín};
+  \draw[->] (pv) -- (mppt);
+  \draw[->] (mppt.east) -- node[fuse]{F1} (100,0);
+  \draw[->] (alt) -- (start);
+  \draw[->] (start) -- node[above, font=\scriptsize, yshift=1mm]{kapcsoló} (dcdc);
+  \draw[->] (dcdc.east) -- node[fuse]{F2} (100,-22);
+  \draw[<->] (100,0) -- node[fuse]{F3} (bat.west);
+  \draw[->] (100,-22) -- node[fuse]{F4} (fr.west);
+  \draw[->, dashed] (alt.south) -- (0,-34) -- node[below, font=\scriptsize]{D+ jel (motor jár)} (75,-34) -- (dcdc.south);
+\end{tikzpicture}
+\caption{A lakóbusz energiarendszerének tömbvázlata (F1--F4: biztosítékok)}
+\label{fig:rendszer}
+\end{figure}
+
+A felhasznált eszközök fontosabb adatait az \ref{tab:elemek}.~táblázat foglalja össze.
+A modellezés során a következő egyszerűsítésekkel éltünk:
+\begin{itemize}
+  \item a kábelek ideálisak, rajtuk nincs feszültségesés;
+  \item a biztosítékok megfelelően méretezettek, kioldásukat nem modellezzük;
+  \item járó motornál a generátor és az indítóakkumulátor ideális \qty{14}{V}-os forrás;
+  \item az akkumulátor hőmérséklete megegyezik a környezeti hőmérséklettel;
+  \item a napelem besugárzását négy diszkrét állapot írja le (ki, sötét, felhős, napos).
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\small
+\caption{A rendszer elemeinek fontosabb adatai \cite{humsienk_bat,panel_ds,victron_mppt,vevor_dcdc,vevor_fridge}}
+\label{tab:elemek}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+Elem & Típus & Fontos adatok \\
+\midrule
+Akkumulátor & Humsienk 12 V 150 Ah Plus & LiFePO4, \qty{12,8}{V}, \qty{1920}{Wh}; töltés \qty{14,6(2)}{V};
+  önkisülés $\le$\qty{3}{\percent}/hó; 6000 ciklus \qty{80}{\percent} DOD mellett \\
+BMS & beépített, 150 A & túltöltés $>$\qty{14,4}{V}; mélykisülés $<$\qty{9,2}{V} (visszakapcs.\ $>$\qty{10,8}{V});
+  töltés tiltva $<$\qty{0}{\celsius} és $>$\qty{65}{\celsius}; kiegyenlítés $>$\qty{14,1}{V} \\
+Napelem & 150 W, 210M split cell & $U_{mp}=\qty{21,06}{V}$, $I_{mp}=\qty{7,13}{A}$, $U_{oc}=\qty{24,78}{V}$, $I_{sc}=\qty{7,50}{A}$ \\
+MPPT & Victron BlueSolar 75/15 & $U_{pv,max}=\qty{75}{V}$, $I_{max}=\qty{15}{A}$, hatásfok $\le$\qty{98}{\percent} \\
+DC-DC & VEVOR 12 V 20 A, 250 W & lítium mód (SW5 = OFF), float nélkül; \qtyrange{14,0}{14,6}{V} \\
+Generátor & VW T5 1.9 TDI & kb.\ \qty{130}{A} (ellenőrizendő) \\
+Hűtő & VEVOR 55 L & kompresszoros, \qtyrange{-20}{20}{\celsius}, akkuvédelem L/M/H \\
+\bottomrule
+\end{tabularx}
+\end{table}
