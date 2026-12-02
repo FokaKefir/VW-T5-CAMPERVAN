@@ -14,7 +14,7 @@
 ```
  [Napelem 150 W] ──► [Victron MPPT 75/15] ──┐
                                             │
- [Generátor ~130 A] ─► [Indító akku] ─► [Kapcsoló] ─► [VEVOR DC-DC 20 A] ──┼──► 12 V gyűjtősín ◄──► [LiFePO4 150 Ah + BMS]
+ [Generátor 130 A]  ─► [Indító akku] ─► [Kapcsoló] ─► [VEVOR DC-DC 20 A] ──┼──► 12 V gyűjtősín ◄──► [LiFePO4 150 Ah + BMS]
                          D+ jel ─────────────┘   (bekapcsolás csak motor jár)    │
                                                                                  └──► [Kompresszoros hűtő 55 L]
 ```
@@ -25,7 +25,7 @@
 | Napelem | 150 W monokristályos, 210M split cell | Vmp 21,06 V, Imp 7,13 A, Voc 24,78 V, Isc 7,50 A, 1150×668 mm |
 | MPPT | Victron BlueSolar 75/15 | max. 15 A kimenet, η ≤ 98–99 %, Bulk/Absorption/Float, LiFePO4 előbeállítás |
 | DC-DC töltő | VEVOR 12 V 20 A, 250 W | lítium mód: SW5=OFF, *nincs float*; Type 2 feszültség 14,0–14,6 V |
-| Generátor | VW T5 1.9 TDI, ~130 A (**ellenőrizendő**) | D+ jel = motor jár |
+| Generátor | VW T5 1.9 TDI, 130 A | D+ jel = motor jár |
 | Fogyasztó | VEVOR 55 L kompresszoros hűtőláda | −20…+20 °C, 12/24 V DC, 3 fokozatú akkuvédelem (L/M/H) |
 
 Egyszerűsítések: ideális kábelek (nincs feszültségesés), megfelelő biztosítékok (nem modellezzük),
@@ -91,7 +91,7 @@ $$ I = I_{ph} - I_0\left[\exp\!\left(\frac{U + I R_s}{n N_s U_T}\right) - 1\righ
 ### 2.5 DC-DC töltő (VEVOR 20 A) + generátor
 - Be/Ki állapot: **kapcsoló ÉS D+ jel** (motor jár). UI-n: „Motor jár” gomb + „Kapcsoló” gomb.
 - Bemenet: indító akku/generátor, ideális 14 V. Kimenet: 2.2-es állapotgép, max 20 A, η ≈ 90 % (feltételezés).
-- Méretezés: 20 A × 14,2 V ≈ 285 W kimenet → ~22 A bemenő áram, jóval a ~130 A-es generátor alatt.
+- Méretezés: 20 A × 14,2 V ≈ 285 W kimenet → ~22 A bemenő áram, jóval a 130 A-es generátor alatt.
 - Lítium módban nincs float: teli akkunál a töltő leáll.
 
 ### 2.6 Kompresszoros hűtő – elsőrendű termikus modell + kétállású (hiszterézises) szabályozás

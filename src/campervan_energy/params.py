@@ -124,7 +124,7 @@ def default_dcdc() -> ChargerParams:
 class AlternatorParams:
     """VW T5 1.9 TDI generátor (ideális forrásként, motor járása alatt)."""
 
-    i_rated: float = 130.0  # FELT. – címkéről ellenőrizendő
+    i_rated: float = 130.0
     u_out: float = 14.0
 
 

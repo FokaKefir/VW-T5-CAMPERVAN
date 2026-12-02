@@ -18,7 +18,7 @@ biztosítékkal védett (F1--F4).
   >=Stealth]
   \node[box] (pv)    at (0,0)    {Napelem\\150 W};
   \node[box] (mppt)  at (35,0)   {MPPT\\75/15};
-  \node[box] (alt)   at (0,-22)  {Generátor\\$\sim$130 A};
+  \node[box] (alt)   at (0,-22)  {Generátor\\130 A};
   \node[box] (start) at (35,-22) {Indító-\\akkumulátor};
   \node[box] (dcdc)  at (75,-22) {DC-DC\\20 A};
   \node[box] (bat)   at (128,0)  {LiFePO4 150 Ah\\+ BMS};
@@ -63,7 +63,7 @@ BMS & beépített, 150 A & túltöltés $>$\qty{14,4}{V}; mélykisülés $<$\qty
 Napelem & 150 W, 210M split cell & $U_{mp}=\qty{21,06}{V}$, $I_{mp}=\qty{7,13}{A}$, $U_{oc}=\qty{24,78}{V}$, $I_{sc}=\qty{7,50}{A}$ \\
 MPPT & Victron BlueSolar 75/15 & $U_{pv,max}=\qty{75}{V}$, $I_{max}=\qty{15}{A}$, hatásfok $\le$\qty{98}{\percent} \\
 DC-DC & VEVOR 12 V 20 A, 250 W & lítium mód (SW5 = OFF), float nélkül; \qtyrange{14,0}{14,6}{V} \\
-Generátor & VW T5 1.9 TDI & kb.\ \qty{130}{A} (ellenőrizendő) \\
+Generátor & VW T5 1.9 TDI & \qty{130}{A} \\
 Hűtő & VEVOR 55 L & kompresszoros, \qtyrange{-20}{20}{\celsius}, akkuvédelem L/M/H \\
 \bottomrule
 \end{tabularx}
