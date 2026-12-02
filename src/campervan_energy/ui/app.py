@@ -10,6 +10,7 @@ Bal oldalon a vezérlők és az élő számértékek, jobb oldalon az idősor-g�
 from __future__ import annotations
 
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -19,10 +20,12 @@ from PySide6 import QtCore, QtGui, QtWidgets
 
 from campervan_energy.system import CamperSystem
 
-TICK_MS = 50
+TICK_MS = 50  # szimulációs ütem (a számkijelzők is ennyi időnként frissülnek)
+PLOT_MS = 200  # a görbék ritkábban frissülnek: a rajzolás a drága rész
 SPEEDS = [1, 10, 60, 300, 600, 1800, 3600]
 WINDOWS_H = {"10 perc": 1 / 6, "1 óra": 1, "6 óra": 6, "24 óra": 24, "Teljes": None}
-MAX_POINTS = 200_000
+MAX_POINTS = 100_000  # tárolt minták; ha megtelik, ritkítunk (minden második marad)
+MAX_PLOT_POINTS = 2_000  # görbénként ennyi pontot rajzolunk (~ képernyőszélesség kétszerese)
 
 COL = {
     "akku": "#257de0",
@@ -32,43 +35,90 @@ COL = {
     "ref": "#888888",
 }
 
-CHANNELS = [
-    "t", "u_batt", "i_batt", "i_mppt", "i_dcdc", "i_fridge",
-    "p_mppt", "p_pv_mpp", "p_dcdc", "p_fridge", "soc", "t_fridge", "t_ref",
-]  # fmt: skip
-
 
 class Recorder:
-    """Növekvő puffer; ha megtelik, minden második mintát eldobja (ritkítás)."""
+    """A szimuláció összes kimenetének tárolása egyetlen előre lefoglalt numpy-tömbben.
+
+    A szöveges oszlopok (töltési szakasz, BMS állapot, napelem állapot) kis egész kódként
+    tárolódnak, így nincs soronkénti Python-objektum: a memória állandó, és nincsenek
+    szemétgyűjtési megakadások. Ha a puffer megtelik, minden második mintát megtartjuk,
+    és ezután csak minden második lépést rögzítjük (a teljes futás mindig áttekinthető marad).
+    """
 
     def __init__(self) -> None:
         self.reset()
 
     def reset(self) -> None:
-        self.data = {k: np.empty(MAX_POINTS) for k in CHANNELS}
+        self.columns: list[str] = []
+        self.col: dict[str, int] = {}
+        self.text_cols: dict[str, list[str]] = {}  # oszlop -> kategóriák (kód = index)
+        self.buf: np.ndarray | None = None
         self.n = 0
         self.every = 1
         self._count = 0
-        self.rows: list[dict] = []
+
+    def _init_columns(self, rec: dict) -> None:
+        self.columns = list(rec)
+        self.col = {k: i for i, k in enumerate(self.columns)}
+        self.text_cols = {k: [] for k, v in rec.items() if isinstance(v, str)}
+        self.buf = np.empty((MAX_POINTS, len(self.columns)))
+
+    def _code(self, key: str, value: str) -> float:
+        cats = self.text_cols[key]
+        try:
+            return float(cats.index(value))
+        except ValueError:
+            cats.append(value)
+            return float(len(cats) - 1)
 
     def add(self, rec: dict) -> None:
+        if self.buf is None:
+            self._init_columns(rec)
         self._count += 1
         if self._count % self.every:
             return
         if self.n >= MAX_POINTS:
-            for k in CHANNELS:
-                self.data[k][: MAX_POINTS // 2] = self.data[k][::2]
-            self.n = MAX_POINTS // 2
+            half = MAX_POINTS // 2
+            self.buf[:half] = self.buf[::2]
+            self.n = half
             self.every *= 2
-        for k in CHANNELS:
-            self.data[k][self.n] = float(rec[k])
+        self.buf[self.n] = [
+            self._code(k, v) if k in self.text_cols else float(v) for k, v in rec.items()
+        ]
         self.n += 1
-        self.rows.append(rec)
-        if len(self.rows) > MAX_POINTS:
-            self.rows = self.rows[::2]
 
     def get(self, key: str) -> np.ndarray:
-        return self.data[key][: self.n]
+        if self.buf is None:
+            return np.empty(0)
+        return self.buf[: self.n, self.col[key]]
+
+    def to_frame(self) -> pd.DataFrame:
+        """Export: a kódolt szöveges oszlopok visszaalakítva."""
+        if self.buf is None:
+            return pd.DataFrame()
+        df = pd.DataFrame(self.buf[: self.n], columns=self.columns)
+        for k, cats in self.text_cols.items():
+            df[k] = np.asarray(cats, dtype=object)[df[k].to_numpy(dtype=int)]
+        return df
+
+
+def minmax_decimate(x: np.ndarray, y: np.ndarray, max_points: int):
+    """Min/max ritkítás: vödrönként a minimum és a maximum marad meg (időrendben),
+    így a rövid csúcsok (pl. kompresszor-impulzusok) a ritkítás után is látszanak."""
+    n = len(x)
+    if n <= max_points:
+        return x, y
+    buckets = max_points // 2
+    size = n // buckets
+    m = buckets * size
+    yb = y[:m].reshape(buckets, size)
+    base = np.arange(buckets) * size
+    i_min = base + yb.argmin(axis=1)
+    i_max = base + yb.argmax(axis=1)
+    # a maradék és a legutolsó (legfrissebb) pont mindig benne van;
+    # np.unique rendez és kiszűri a duplikátumot, ha egy vödörben min = max
+    idx = np.unique(np.concatenate([i_min, i_max, np.arange(m, n), [n - 1]]))
+    return x[idx], y[idx]
 
 
 def big_label(text: str = "–", size: int = 20) -> QtWidgets.QLabel:
@@ -89,12 +139,15 @@ class MainWindow(QtWidgets.QMainWindow):
         self.rec = Recorder()
         self.running = False
         self._acc = 0.0
+        self._last_plot = 0.0
 
         central = QtWidgets.QWidget()
         layout = QtWidgets.QHBoxLayout(central)
         layout.addWidget(self._build_controls(), 0)
         layout.addWidget(self._build_plots(), 1)
         self.setCentralWidget(central)
+        # ablakváltáskor szünetben is azonnal rajzoljon újra
+        self.cmb_window.currentIndexChanged.connect(lambda *_: self._refresh_plots())
 
         self.timer = QtCore.QTimer(self)
         self.timer.timeout.connect(self._tick)
@@ -251,7 +304,8 @@ class MainWindow(QtWidgets.QMainWindow):
 
     # --- görbék --------------------------------------------------------------------
     def _build_plots(self) -> QtWidgets.QWidget:
-        pg.setConfigOptions(antialias=True, background="w", foreground="#333333")
+        # Élsimítás nélkül a vonalrajzolás jóval gyorsabb; élő görbéknél nem látszik a különbség.
+        pg.setConfigOptions(antialias=False, background="w", foreground="#333333")
         self.glw = pg.GraphicsLayoutWidget()
         specs = [
             ("Akkufeszültség", "U [V]"),
@@ -265,8 +319,11 @@ class MainWindow(QtWidgets.QMainWindow):
             p = self.glw.addPlot(row=row, col=0, title=title)
             p.setLabel("left", ylab)
             p.showGrid(x=True, y=True, alpha=0.25)
-            p.setClipToView(True)
-            p.setDownsampling(auto=True, mode="peak")
+            # Rácsvonal csak a fő osztásokon: a sűrű, áttetsző finom rács volt
+            # a kirajzolás legdrágább része (~22 ms / frissítés)
+            for ax in ("left", "bottom"):
+                p.getAxis(ax).setStyle(maxTickLevel=0)
+            # A ritkítást és a látható ablakra vágást mi végezzük (_refresh_plots)
             p.addLegend(offset=(-10, 5), labelTextSize="8pt")
             if row > 0:
                 p.setXLink(self.plots[0])
@@ -341,9 +398,12 @@ class MainWindow(QtWidgets.QMainWindow):
         for _ in range(n):
             self.rec.add(self.system.step(1.0))
         if n:
-            self._refresh()
+            # számkijelzők minden tickben, görbék csak PLOT_MS időnként
+            now = time.monotonic()
+            plots = now - self._last_plot >= PLOT_MS / 1000.0
+            self._refresh(plots=plots)
 
-    def _refresh(self) -> None:
+    def _refresh(self, plots: bool = True) -> None:
         r = self.system.last
         if not r:
             return
@@ -376,21 +436,32 @@ class MainWindow(QtWidgets.QMainWindow):
         t = int(r["t"])
         self.lbl_time.setText(f"{t // 3600}:{t // 60 % 60:02d}:{t % 60:02d}")
 
+        if plots:
+            self._refresh_plots()
+
+    def _refresh_plots(self) -> None:
+        """Csak a látható időablakot rajzoljuk, görbénként legfeljebb MAX_PLOT_POINTS ponttal,
+        így a rajzolás ideje nem nő a futás hosszával."""
+        self._last_plot = time.monotonic()
         th = self.rec.get("t") / 3600.0
-        for key, curve in self.curves.items():
-            curve.setData(th, self.rec.get(key))
+        if not len(th):
+            return
         win = WINDOWS_H[self.cmb_window.currentText()]
-        if len(th):
-            t_end = th[-1]
-            t0 = max(0.0, t_end - win) if win else 0.0
-            self.plots[0].setXRange(t0, max(t_end, t0 + (win or 1 / 60)), padding=0.01)
+        t_end = th[-1]
+        t0 = max(0.0, t_end - win) if win else 0.0
+        i0 = max(int(np.searchsorted(th, t0)) - 1, 0)  # egy ponttal az ablak elé is
+        x = th[i0:]
+        for key, curve in self.curves.items():
+            xd, yd = minmax_decimate(x, self.rec.get(key)[i0:], MAX_PLOT_POINTS)
+            curve.setData(xd, yd, skipFiniteCheck=True)
+        self.plots[0].setXRange(t0, max(t_end, t0 + (win or 1 / 60)), padding=0.01)
 
     def _export_csv(self) -> None:
         path, _ = QtWidgets.QFileDialog.getSaveFileName(
             self, "CSV mentése", "szimulacio.csv", "CSV (*.csv)"
         )
         if path:
-            pd.DataFrame(self.rec.rows).to_csv(path, index=False)
+            self.rec.to_frame().to_csv(path, index=False)
 
     def _export_png(self) -> None:
         path, _ = QtWidgets.QFileDialog.getSaveFileName(
