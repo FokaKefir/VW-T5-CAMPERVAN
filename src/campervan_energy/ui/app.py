@@ -135,7 +135,7 @@ class MainWindow(QtWidgets.QMainWindow):
         v.addWidget(g)
 
         # Napelem + MPPT
-        g = QtWidgets.QGroupBox("Napelem 150 W + Victron MPPT 75/15")
+        g = QtWidgets.QGroupBox("Napelem 200 W + Victron MPPT 75/15")
         f = QtWidgets.QGridLayout(g)
         self.pv_group = QtWidgets.QButtonGroup(self)
         for col, (key, text) in enumerate(

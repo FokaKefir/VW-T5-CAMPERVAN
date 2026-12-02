@@ -16,7 +16,7 @@ biztosítékkal védett (F1--F4).
   fuse/.style={draw, fill=white, minimum width=6mm, minimum height=3mm, inner sep=0pt,
                font=\scriptsize},
   >=Stealth]
-  \node[box] (pv)    at (0,0)    {Napelem\\150 W};
+  \node[box] (pv)    at (0,0)    {Napelem\\200 W};
   \node[box] (mppt)  at (35,0)   {MPPT\\75/15};
   \node[box] (alt)   at (0,-22)  {Generátor\\130 A};
   \node[box] (start) at (35,-22) {Indító-\\akkumulátor};
@@ -60,7 +60,7 @@ Akkumulátor & Humsienk 12 V 150 Ah Plus & LiFePO4, \qty{12,8}{V}, \qty{1920}{Wh
   önkisülés $\le$\qty{3}{\percent}/hó; 6000 ciklus \qty{80}{\percent} DOD mellett \\
 BMS & beépített, 150 A & túltöltés $>$\qty{14,4}{V}; mélykisülés $<$\qty{9,2}{V} (visszakapcs.\ $>$\qty{10,8}{V});
   töltés tiltva $<$\qty{0}{\celsius} és $>$\qty{65}{\celsius}; kiegyenlítés $>$\qty{14,1}{V} \\
-Napelem & 150 W, 210M split cell & $U_{mp}=\qty{21,06}{V}$, $I_{mp}=\qty{7,13}{A}$, $U_{oc}=\qty{24,78}{V}$, $I_{sc}=\qty{7,50}{A}$ \\
+Napelem & 200 W, 210M split cell & $U_{mp}=\qty{21,06}{V}$, $I_{mp}=\qty{9,51}{A}$, $U_{oc}=\qty{24,78}{V}$, $I_{sc}=\qty{10,0}{A}$; jó napsütésben \qtyrange{150}{170}{W} \\
 MPPT & Victron BlueSolar 75/15 & $U_{pv,max}=\qty{75}{V}$, $I_{max}=\qty{15}{A}$, hatásfok $\le$\qty{98}{\percent} \\
 DC-DC & VEVOR 12 V 20 A, 250 W & lítium mód (SW5 = OFF), float nélkül; \qtyrange{14,0}{14,6}{V} \\
 Generátor & VW T5 1.9 TDI & \qty{130}{A} \\

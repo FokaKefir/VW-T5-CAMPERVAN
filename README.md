@@ -10,7 +10,7 @@ Részletes terv: [docs/TERV.md](docs/TERV.md)
 | Elem | Típus |
 |---|---|
 | Akkumulátor | Humsienk 12 V 150 Ah Plus LiFePO4, 150 A BMS |
-| Napelem | 150 W monokristályos (Vmp 21,06 V, Imp 7,13 A) |
+| Napelem | 200 W monokristályos (Vmp 21,06 V, Imp 9,51 A; jó napsütésben 150–170 W) |
 | Napelemes töltésvezérlő | Victron BlueSolar MPPT 75/15 |
 | Generátoros töltő | VEVOR 12 V 20 A DC-DC (kapcsoló + D+ jel) |
 | Fogyasztó | VEVOR 55 L kompresszoros hűtőláda |

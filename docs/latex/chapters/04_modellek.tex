@@ -65,18 +65,27 @@ A napelemet az egydiódás modell írja le \cite{villalva2009,desoto2006}:
           - \frac{U_{pv}+I_{pv}R_s}{R_{sh}} .
   \label{eq:sdm}
 \end{equation}
-Az öt paramétert ($I_{ph}$, $I_0$, $n$, $R_s$, $R_{sh}$) az adatlapi $U_{oc}$, $I_{sc}$,
-$U_{mp}$, $I_{mp}$ értékekre és a hőfoktényezőkre illesztettük ($N_s=36$ cella) a De Soto
+Az öt paramétert ($I_{ph}$, $I_0$, $n$, $R_s$, $R_{sh}$) a panel névleges $U_{oc}$, $I_{sc}$,
+$U_{mp}$, $I_{mp}$ értékeire és a hőfoktényezőkre illesztettük ($N_s=36$ cella) a De Soto
 eljárással \cite{desoto2006,holmgren2018}. Az illesztés eredménye referenciakörülmények
-(STC: \qty{1000}{\watt\per\square\metre}, \qty{25}{\celsius}) között: $I_{ph}=\qty{7,50}{A}$,
-$I_0=\qty{1,7e-11}{A}$, $nN_sU_T=\qty{0,925}{V}$, $R_s=\qty{0,115}{\ohm}$,
-$R_{sh}=\qty{454}{\ohm}$. Ezekkel a modell az adatlapi \qty{150}{W}-ot \qty{0,1}{\percent}-on
+(STC: \qty{1000}{\watt\per\square\metre}, \qty{25}{\celsius}) között: $I_{ph}=\qty{10,0}{A}$,
+$I_0=\qty{2,3e-11}{A}$, $nN_sU_T=\qty{0,925}{V}$, $R_s=\qty{0,086}{\ohm}$,
+$R_{sh}=\qty{362}{\ohm}$. Ezekkel a modell a névleges \qty{200}{W}-ot \qty{0,2}{\percent}-on
 belül reprodukálja. A besugárzás- és hőmérsékletfüggést a De Soto-féle átszámítás adja:
 $I_{ph}\propto G$, $I_0$ pedig a cellahőmérséklettel exponenciálisan nő.
 
-A felhasználó négy állapot közül választhat (\ref{tab:pvallapot}.~táblázat). A
-,,napos'' állapot besugárzását úgy választottuk, hogy a teljesítmény a valóságban mért
-\qtyrange{150}{170}{W} tartomány közepére essen.
+A névleges teljesítmény a valóságban ritkán érhető el. A tetőre laposan szerelt panelre nyári
+délben is csak kb.\ \qty{900}{\watt\per\square\metre} jut, a cella pedig napsütésben erősen
+felmelegszik; a NOCT alapú becslés szerint \qty{25}{\celsius}-os levegőnél
+\begin{equation}
+  T_c \approx T_a + G\,\frac{T_{\mathrm{NOCT}}-20}{800} = 25 + 900\cdot\frac{45-20}{800}
+  \approx \qty{53}{\celsius},
+  \label{eq:tcell}
+\end{equation}
+ami a negatív hőfoktényező miatt kb.\ \qty{10}{\percent} teljesítménycsökkenést jelent. Így a
+\qty{200}{W}-os panel jó napsütésben \qtyrange{150}{170}{W}-ot ad, ami egyezik a gyakorlatban
+mért értékekkel. A felhasználó négy állapot közül választhat (\ref{tab:pvallapot}.~táblázat);
+a ,,felhős'' állapot a vékony felhőzetet, illetve a részleges árnyékot képviseli.
 
 \begin{table}[H]
 \centering\small
@@ -88,8 +97,10 @@ A felhasználó négy állapot közül választhat (\ref{tab:pvallapot}.~táblá
 \midrule
 Ki (lekötve) & -- & -- & 0 \\
 Sötét & 0 & 25 & 0 \\
-Felhős & 680 & 25 & 101,7 \\
-Napos & 1080 & 25 & 162,2 \\
+Felhős / árnyék & 520 & 35 & 99,5 \\
+Napos & 900 & 50 & 164,7 \\
+\midrule
+STC (névleges) & 1000 & 25 & 200,3 \\
 \bottomrule
 \end{tabular}
 \end{table}

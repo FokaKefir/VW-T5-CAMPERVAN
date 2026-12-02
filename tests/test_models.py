@@ -49,9 +49,9 @@ def test_bms_overcharge_and_low_temperature():
 # --- Napelem -------------------------------------------------------------------
 def test_pv_reproduces_datasheet_stc(pv):
     op = pv.mpp(1000.0, 25.0)
-    assert op.p_mp == pytest.approx(150.0, rel=0.01)
+    assert op.p_mp == pytest.approx(200.0, rel=0.01)
     assert op.v_oc == pytest.approx(24.78, rel=0.01)
-    assert op.i_sc == pytest.approx(7.50, rel=0.01)
+    assert op.i_sc == pytest.approx(10.0, rel=0.01)
 
 
 def test_pv_states(pv):

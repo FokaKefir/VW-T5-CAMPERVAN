@@ -103,14 +103,14 @@ def _stack(n: int, height: float = 1.55):
 
 def fig_pv_curves(pv, states=("felhos", "napos")) -> Figure:
     labels = {"felhos": "Felhős", "napos": "Napos", "stc": "STC"}
-    shades = {"felhos": "#f9b48f", "stc": "#f47230", "napos": "#b84d14"}
+    shades = {"felhos": "#f9b48f", "napos": "#f47230", "stc": "#b84d14"}
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(FIG_W, 2.6))
     cases = [("felhos", *pv.p.states["felhos"]), ("stc", 1000.0, 25.0)]
     cases += [("napos", *pv.p.states["napos"])]
     for key, g, t in cases:
         v, i, p = pv.iv_curve(g, t)
         op = pv.mpp(g, t)
-        ax1.plot(v, i, color=shades[key], label=f"{labels[key]}, G={g:.0f} W/m²")
+        ax1.plot(v, i, color=shades[key], label=f"{labels[key]}: {g:.0f} W/m², {t:.0f} °C")
         ax2.plot(v, p, color=shades[key])
         ax1.plot(op.v_mp, op.i_mp, "o", ms=4, color=shades[key])
         ax2.plot(op.v_mp, op.p_mp, "o", ms=4, color=shades[key])

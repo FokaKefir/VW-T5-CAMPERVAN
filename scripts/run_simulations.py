@@ -63,8 +63,10 @@ def main() -> None:
     # S2 – napelem jelleggörbék és P&O MPPT
     pv = PVModule(params.pv)
     plots.save(plots.fig_pv_curves(pv), "pv_iu_pu", DIRS)
-    g = np.concatenate([np.full(200, 1080.0), np.full(200, 680.0), np.full(200, 1080.0)])
-    po = perturb_and_observe(pv, g, dt=0.05, dv=0.2, v_start=12.0)
+    g_sun = params.pv.states["napos"][0]
+    g_cloud = params.pv.states["felhos"][0]
+    g = np.concatenate([np.full(200, g_sun), np.full(200, g_cloud), np.full(200, g_sun)])
+    po = perturb_and_observe(pv, g, t_cell=45.0, dt=0.05, dv=0.2, v_start=12.0)
     plots.save(plots.fig_mppt_po(po), "mppt_po", DIRS)
     out["S2"] = {
         "p_mpp_napos": pv.mpp_for_state("napos").p_mp,

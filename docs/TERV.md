@@ -12,7 +12,7 @@
 ## 1. A vizsgált rendszer
 
 ```
- [Napelem 150 W] ──► [Victron MPPT 75/15] ──┐
+ [Napelem 200 W] ──► [Victron MPPT 75/15] ──┐
                                             │
  [Generátor 130 A]  ─► [Indító akku] ─► [Kapcsoló] ─► [VEVOR DC-DC 20 A] ──┼──► 12 V gyűjtősín ◄──► [LiFePO4 150 Ah + BMS]
                          D+ jel ─────────────┘   (bekapcsolás csak motor jár)    │
@@ -22,7 +22,7 @@
 | Elem | Típus | Fontos adatok (forrás: adatlap / fotó) |
 |---|---|---|
 | Akkumulátor | Humsienk 12 V 150 Ah Plus, LiFePO4, 150 A BMS | 12,8 V névl., 1920 Wh; töltés 14,6±0,2 V; BMS túltöltés >14,4 V, mélykisülés <9,2 V (visszakapcs. >10,8 V); töltés tiltva <0 °C és >65 °C; kisütés tiltva >70 °C; cellakiegyenlítés >14,1 V; önkisülés ≤3 %/hó; 6000 ciklus @80 % DOD |
-| Napelem | 150 W monokristályos, 210M split cell | Vmp 21,06 V, Imp 7,13 A, Voc 24,78 V, Isc 7,50 A, 1150×668 mm |
+| Napelem | 200 W monokristályos, 210M split cell | Vmp 21,06 V, Imp 9,51 A, Voc 24,78 V, Isc 10,0 A; jó napsütésben 150–170 W |
 | MPPT | Victron BlueSolar 75/15 | max. 15 A kimenet, η ≤ 98–99 %, Bulk/Absorption/Float, LiFePO4 előbeállítás |
 | DC-DC töltő | VEVOR 12 V 20 A, 250 W | lítium mód: SW5=OFF, *nincs float*; Type 2 feszültség 14,0–14,6 V |
 | Generátor | VW T5 1.9 TDI, 130 A | D+ jel = motor jár |
@@ -77,8 +77,8 @@ $$ I = I_{ph} - I_0\left[\exp\!\left(\frac{U + I R_s}{n N_s U_T}\right) - 1\righ
 |---|---|---|
 | Kikapcsolva | – | 0 W |
 | Sötét | 0 W/m² | 0 W |
-| Felhős | ~650 W/m² | ~100 W |
-| Napos | 1000–1100 W/m² | 150–170 W |
+| Felhős / árnyék | 520 W/m², cella 35 °C | ~100 W |
+| Napos | 900 W/m², cella 50 °C | ~165 W (mért: 150–170 W) |
 
 - Ábrák: I–U és P–U görbék a három állapotban, MPP pont jelölve.
 
@@ -118,7 +118,7 @@ $$ C_{th}\,\frac{dT_b}{dt} = \frac{T_{környezet} - T_b}{R_{th}} - u(t)\,\dot Q_
 Gyors méretezési becslés (ellenőrizzük a szimulációval):
 - Hasznos akkukapacitás ≈ 1920 Wh × 0,9 ≈ 1700 Wh
 - Hűtő napi fogyasztás ≈ 300–500 Wh (beállítástól és hőmérséklettől függően)
-- Napelem napi termelés nyáron ≈ 150 W × ~4–5 csúcsóra ≈ 600–750 Wh; felhős napon ennek töredéke
+- Napelem napi termelés nyáron ≈ 200 W × ~5 csúcsóra × 0,8 ≈ 800 Wh; felhős napon ennek töredéke
 - DC-DC: 1 óra vezetés ≈ 280 Wh
 
 ---

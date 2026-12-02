@@ -73,13 +73,13 @@ class BMSParams:
 
 @dataclass
 class PVParams:
-    """150 W monokristályos panel, 210M split cell (adatlap STC értékek)."""
+    """200 W monokristályos panel, 210M split cell (STC értékek)."""
 
-    p_mp: float = 150.0
+    p_mp: float = 200.0
     v_mp: float = 21.06
-    i_mp: float = 7.13
+    i_mp: float = 9.51
     v_oc: float = 24.78
-    i_sc: float = 7.50
+    i_sc: float = 10.00
     cells_in_series: int = 36  # FELT. (Voc / ~0,69 V)
     alpha_sc_rel: float = 0.0005  # FELT. Isc hőfoktényező [1/K]
     beta_voc_rel: float = -0.0029  # FELT. Voc hőfoktényező [1/K]
@@ -88,8 +88,10 @@ class PVParams:
         default_factory=lambda: {
             "ki": (0.0, 25.0),
             "sotet": (0.0, 25.0),
-            "felhos": (680.0, 25.0),
-            "napos": (1080.0, 25.0),
+            # felhős / árnyék: szórt fény, mérsékelten meleg cella -> ~100 W
+            "felhos": (520.0, 35.0),
+            # nyári dél, laposan a tetőn: ~900 W/m², a cella ~50 °C-os -> ~165 W (mért: 150-170 W)
+            "napos": (900.0, 50.0),
         }
     )
 
