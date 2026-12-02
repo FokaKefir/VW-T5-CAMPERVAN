@@ -59,11 +59,16 @@ def use_style() -> None:
     )
 
 
-def save(fig: Figure, name: str, dirs: list[Path]) -> None:
-    for d in dirs:
+def save(fig: Figure, name: str, targets: list[tuple[Path, tuple[str, ...]]]) -> None:
+    """Ábra mentése; targets: (mappa, formátumok), pl. (docs/latex/figures, ("pdf",))."""
+    for d, formats in targets:
         d.mkdir(parents=True, exist_ok=True)
-        fig.savefig(d / f"{name}.pdf")
-        fig.savefig(d / f"{name}.png", dpi=200)
+        for fmt in formats:
+            if fmt == "pdf":
+                # dátum nélkül: azonos ábra -> azonos fájl (a git csak a valódi változást látja)
+                fig.savefig(d / f"{name}.pdf", metadata={"CreationDate": None})
+            else:
+                fig.savefig(d / f"{name}.{fmt}", dpi=200)
     plt.close(fig)
 
 

@@ -1,7 +1,7 @@
 """A rendszer összes paramétere egy helyen.
 
 Az alapértékek az adatlapokból származnak; ahol nincs adat, ott jelölt feltételezés (FELT.).
-YAML-ből felülírhatók: `load_params("configs/default.yaml")`.
+Igény esetén YAML-fájlból felülírhatók: `load_params("sajat_parameterek.yaml")`.
 """
 
 from __future__ import annotations

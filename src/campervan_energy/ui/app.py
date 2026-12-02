@@ -1,6 +1,6 @@
 """Valós idejű, interaktív szimulátor-felület.
 
-Indítás:  .venv/Scripts/python -m campervan_energy.ui.app
+Indítás:  python -m campervan_energy.ui.app   (aktivált .venv-vel)
           (vagy telepítés után: campervan-ui)
 
 Bal oldalon a vezérlők és az élő számértékek, jobb oldalon az idősor-görbék

@@ -6,18 +6,13 @@ build/
 dist/
 .pytest_cache/
 .ruff_cache/
-.ipynb_checkpoints/
 
 # Környezet
 .venv/
 venv/
 .env
 
-# Adatok és eredmények (generált / letöltött)
-data/raw/*
-data/processed/*
-!data/raw/.gitkeep
-!data/processed/.gitkeep
+# Generált eredmények (scripts/run_simulations.py)
 results/*
 !results/.gitkeep
 

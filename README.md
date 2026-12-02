@@ -79,8 +79,6 @@ Szükséges: **Python 3.11 vagy újabb** (3.12 ajánlott) és **git**.
    pip install -e ".[dev]"
    ```
 
-> Jupyter notebookokhoz opcionálisan: `pip install -e ".[dev,notebook]"`
-
 ---
 
 ## Használat
@@ -156,13 +154,10 @@ pdflatex main
 │   ├── scenarios.py        # S1–S6 forgatókönyvek
 │   ├── plots.py            # dolgozatábrák
 │   └── ui/app.py           # interaktív felület
-├── scripts/                # szimulációk futtatása
-├── configs/                # rendszer- és forgatókönyv-konfigurációk (YAML)
-├── data/                   # nyers / feldolgozott adatok (nincs verziókezelve)
-├── notebooks/              # Jupyter elemzések, kísérletek
-├── results/                # szimulációs kimenetek (nincs verziókezelve)
+├── scripts/                # szimulációk futtatása, ábrák generálása
+├── results/                # szimulációs kimenetek: PNG ábrák, összefoglaló JSON (nincs verziókezelve)
 ├── tests/                  # pytest tesztek
-└── docs/                   # terv és a LaTeX dolgozat
+└── docs/                   # terv és a LaTeX dolgozat (ábrák: docs/latex/figures, PDF)
 ```
 
 ## Fő függőségek

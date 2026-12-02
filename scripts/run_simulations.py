@@ -1,6 +1,6 @@
 """Az összes dolgozatbeli szimuláció futtatása és az ábrák elkészítése.
 
-Futtatás:  .venv/Scripts/python scripts/run_simulations.py
+Futtatás:  python scripts/run_simulations.py   (aktivált .venv-vel)
 Kimenet:   docs/latex/figures/*.pdf  (a dolgozathoz)
            results/figures/*.png      (gyors megtekintéshez)
            results/osszefoglalo.json  (számszerű eredmények a szöveghez)
@@ -30,7 +30,11 @@ from campervan_energy.scenarios import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-DIRS = [ROOT / "docs" / "latex" / "figures", ROOT / "results" / "figures"]
+# A dolgozat csak a PDF-eket használja; PNG csak a gyors megtekintéshez kell
+DIRS = [
+    (ROOT / "docs" / "latex" / "figures", ("pdf",)),
+    (ROOT / "results" / "figures", ("png",)),
+]
 
 
 def first_time(df: pd.DataFrame, col: str, value: str) -> float | None:

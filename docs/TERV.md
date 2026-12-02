@@ -150,13 +150,14 @@ Elrendezés:
 
 ```
 src/campervan_energy/
-  models/        battery.py, bms.py, pv.py, mppt.py, charge_controller.py, dcdc.py, fridge.py
-  system.py      gyűjtősín + egy szimulációs lépés (step)
+  params.py      az összes paraméter (akku, panel, töltők, hűtő) egy helyen
+  models/        battery.py (+ BMS), pv.py, mppt.py (P&O), charge_controller.py, fridge.py
+  bus.py         12 V-os gyűjtősín megoldása
+  system.py      a teljes rendszer egy szimulációs lépése (step)
   scenarios.py   S1–S6 előre definiált forgatókönyvek
   plots.py       egységes stílusú matplotlib ábrák (PDF a LaTeX-hez)
   ui/app.py      PySide6 + pyqtgraph UI
-configs/         paraméterek (YAML): akku, panel, töltők, hűtő
-scripts/         szimulációk futtatása → docs/latex/figures/
+scripts/         szimulációk futtatása → docs/latex/figures/ (PDF), results/ (PNG, JSON)
 tests/           pytest: SOC-mérleg, állapotgép-átmenetek, BMS-határok, hűtő hiszterézis
 docs/latex/      main.tex, chapters/*.tex, figures/, references.bib
 ```
